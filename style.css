@@ -1,0 +1,318 @@
+:root {
+  --primary: #0f4c5c;
+  --primary-ink: #ffffff;
+  --pin: #e4572e;
+  --route: #e4572e;
+  --bg: #ffffff;
+  --ink: #1d2327;
+  --muted: #68737a;
+  --line: #e3e7ea;
+  --danger: #c62828;
+  --sheet-min: calc(84px + env(safe-area-inset-bottom));
+  --tap: 44px;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+input, textarea { font: inherit; font-size: 16px; } /* 16px未満だとiOSで自動ズームする */
+
+/* ---------- 上部バー ---------- */
+#topbar {
+  position: relative;
+  z-index: 1100;
+  flex: none;
+  padding: calc(6px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left));
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.title-row { display: flex; align-items: center; gap: 8px; min-height: var(--tap); }
+.trip-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trip-name::after { content: " ✎"; font-weight: 400; opacity: .7; font-size: 14px; }
+.day-label {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.18);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.search { display: flex; gap: 6px; }
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: var(--tap);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: #fff;
+}
+.search button {
+  flex: none;
+  height: var(--tap);
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #f4a259;
+  color: #1d2327;
+  font-weight: 700;
+}
+.search button:disabled { opacity: .6; }
+.search-results {
+  position: absolute;
+  left: 8px; right: 8px; top: 100%;
+  margin-top: 4px;
+  max-height: 55vh;
+  overflow-y: auto;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+.search-results button {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+.search-results button:last-child { border-bottom: 0; }
+.search-results .r-name { display: block; font-weight: 700; }
+.search-results .r-addr { display: block; font-size: 13px; color: var(--muted); }
+.search-results .r-msg { padding: 14px; color: var(--muted); }
+
+/* ---------- 地図 ---------- */
+.map-wrap { position: relative; flex: 1 1 auto; }
+#map {
+  position: absolute;
+  inset: 0 0 var(--sheet-min) 0;
+  background: #dfe8ea;
+}
+.leaflet-container { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+.fab {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(var(--sheet-min) + 28px);
+  z-index: 1000;
+  width: 48px; height: 48px;
+  display: grid; place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0,0,0,.3);
+}
+
+/* 番号付きピン */
+.pin-wrap { background: none; border: 0; }
+.pin {
+  position: absolute; left: 3px; top: 0;
+  width: 30px; height: 30px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--pin);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,.35);
+}
+.pin span {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  transform: rotate(45deg);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+}
+.pin.temp { background: #888; }
+
+/* 区間の向きを示す三角 */
+.arrow-wrap { background: none; border: 0; pointer-events: none; }
+.arrow {
+  width: 0; height: 0;
+  margin: 2px 0 0 2px;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 14px solid var(--route);
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
+  transform-origin: 7px 7px;
+}
+
+.here-dot {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #1e88e5;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(30,136,229,.25);
+}
+
+/* ---------- ボトムシート ---------- */
+.sheet {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 1050;
+  height: var(--sheet-min);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--bg);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -4px 16px rgba(0,0,0,.18);
+  transition: height .25s ease;
+}
+.sheet.open { height: min(65vh, calc(100% - 140px)); height: min(65dvh, calc(100dvh - 140px)); }
+.sheet-handle {
+  flex: none;
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 10px;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  touch-action: none;
+}
+.grip { width: 40px; height: 5px; border-radius: 3px; background: #c5ccd1; }
+.sheet-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 max(12px, env(safe-area-inset-right)) 16px max(12px, env(safe-area-inset-left));
+}
+.empty { margin: 8px 4px; color: var(--muted); }
+
+.spot-list { list-style: none; margin: 0; padding: 0; }
+.spot-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.spot-list .num {
+  flex: none;
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--pin);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+}
+.spot-list .main-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.spot-list .name { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spot-list .memo { display: block; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spot-list .edit-btn {
+  flex: none;
+  min-width: var(--tap); min-height: var(--tap);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f6f8f9;
+  font-size: 14px;
+}
+
+/* ---------- ダイアログ ---------- */
+.modal {
+  position: fixed; inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0,0,0,.4);
+}
+.modal[hidden] { display: none; }
+.modal-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-radius: 16px 16px 0 0;
+}
+@media (min-width: 600px) {
+  .modal { align-items: center; }
+  .modal-card { border-radius: 16px; }
+}
+.modal-card h2 { margin: 0 0 12px; font-size: 18px; }
+.modal-card label { display: block; margin-bottom: 10px; font-size: 14px; color: var(--muted); }
+.modal-card input, .modal-card textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 12px;
+  min-height: var(--tap);
+  border: 1px solid #c5ccd1;
+  border-radius: 10px;
+  color: var(--ink);
+  background: #fff;
+}
+.coords { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.actions { display: flex; gap: 8px; align-items: center; }
+.actions .spacer { flex: 1; }
+.actions button {
+  min-height: var(--tap);
+  padding: 0 16px;
+  border: 1px solid #c5ccd1;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 700;
+}
+.actions .primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.actions .danger { color: var(--danger); border-color: #f0c4c4; }
+.actions button[hidden] { display: none; }
+
+.toast {
+  position: fixed;
+  left: 50%; top: calc(120px + env(safe-area-inset-top));
+  z-index: 3000;
+  transform: translate(-50%, -10px);
+  max-width: 90vw;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(29,35,39,.92);
+  color: #fff;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }

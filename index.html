@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c5c">
+<title>旅先プラン</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="title-row">
+    <button id="tripName" class="trip-name" type="button" aria-label="旅行名を変更">新しい旅行</button>
+    <span id="dayLabel" class="day-label">Day1</span>
+  </div>
+  <form id="searchForm" class="search" role="search" autocomplete="off">
+    <input id="searchInput" type="search" enterkeyhint="search" placeholder="場所を検索(例:東京駅)" aria-label="場所を検索">
+    <button id="searchBtn" type="submit">検索</button>
+  </form>
+  <div id="searchResults" class="search-results" hidden></div>
+</header>
+
+<main class="map-wrap">
+  <div id="map"></div>
+  <button id="locateBtn" class="fab" type="button" aria-label="現在地へ移動">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg>
+  </button>
+</main>
+
+<section id="sheet" class="sheet" aria-label="スポット一覧">
+  <button id="sheetHandle" class="sheet-handle" type="button" aria-expanded="false" aria-controls="sheetBody">
+    <span class="grip"></span>
+    <span id="sheetSummary">スポット 0件</span>
+  </button>
+  <div id="sheetBody" class="sheet-body">
+    <ol id="spotList" class="spot-list"></ol>
+    <p id="emptyMsg" class="empty">地図を<b>長押し</b>するか、上の検索からスポットを追加してください。</p>
+  </div>
+</section>
+
+<div id="dialog" class="modal" hidden>
+  <form id="spotForm" class="modal-card">
+    <h2 id="dlgTitle">スポットを追加</h2>
+    <label>名前
+      <input id="spotName" required maxlength="80" placeholder="スポット名">
+    </label>
+    <label>メモ
+      <textarea id="spotMemo" rows="2" maxlength="500" placeholder="任意"></textarea>
+    </label>
+    <p id="spotCoords" class="coords"></p>
+    <div class="actions">
+      <button type="button" id="dlgDelete" class="danger">削除</button>
+      <span class="spacer"></span>
+      <button type="button" id="dlgCancel">キャンセル</button>
+      <button type="submit" id="dlgOk" class="primary">追加</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>
